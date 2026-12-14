@@ -15,7 +15,7 @@ A base REST API with user registration, login and JWT-protected routes, using Pa
 
 ## Tech stack
 
-Node.js · TypeScript · Express · Passport (JWT) · jsonwebtoken · Sequelize · MySQL · Nodemailer · dotenv · CORS
+Node.js · TypeScript · Express · Passport (JWT) · jsonwebtoken · bcrypt · Sequelize · MySQL · Nodemailer · dotenv · CORS
 
 ## Endpoints
 
@@ -39,10 +39,16 @@ npm install
 npm run start-dev
 ```
 
+## Security notes
+
+- Passwords are hashed with bcrypt (bcryptjs, 10 salt rounds). Only the hash is stored, and login compares the sent password with the stored hash.
+- JWT tokens expire after 2 hours.
+- Register returns proper HTTP status codes (201 created, 400 missing fields, 409 email already exists).
+
 ## Known limitations
 
 This is a learning project and is not ready for production:
 
-- Passwords are stored in plain text. A real system would hash them with bcrypt or argon2.
-- Tokens have no expiration time.
-- Input validation is minimal.
+- Input validation is minimal (no email format or password strength checks).
+- There is no rate limiting on login.
+- Users created before the bcrypt change, with plain text passwords, cannot log in and must register again.

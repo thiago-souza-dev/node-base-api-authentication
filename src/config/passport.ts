@@ -30,12 +30,12 @@ passport.use(new JWTStrategy(options, async (payload, done)=> {
 }));
 
 export const generateToken = (data: object)=> {
-    return jwt.sign(data, process.env.JWT_SECRET_KEY as string)
+    return jwt.sign(data, process.env.JWT_SECRET_KEY as string, { expiresIn: '2h' });
 };
 
 export const privateRoute = (req: Request, res: Response, next: NextFunction) => {
 
-    const authFunction = passport.authenticate('jwt', (err, user)=> {
+    const authFunction = passport.authenticate('jwt', (err: unknown, user: Express.User | false)=> {
         req.user = user;
         if(user){
             next();

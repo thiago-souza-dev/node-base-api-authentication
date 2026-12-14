@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import JWT from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
 import { User } from '../models/User';
 import { generateToken } from '../config/passport';
@@ -10,13 +11,17 @@ export const ping = (req: Request, res: Response) => {
     res.json({pong: true});
 }
 
+const SALT_ROUNDS = 10;
+
 export const register = async (req: Request, res: Response) => {
     if(req.body.email && req.body.password) {
         let { email, password } = req.body;
 
         let hasUser = await User.findOne({where: { email }});
         if(!hasUser) {
-            let newUser = await User.create({ email, password });
+            // Armazena apenas o hash da senha (bcrypt), nunca a senha em texto puro
+            const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+            let newUser = await User.create({ email, password: passwordHash });
 
             const token = generateToken({ id: newUser.id });
 
@@ -31,11 +36,15 @@ export const register = async (req: Request, res: Response) => {
 
             res.status(201);
             res.json({ id: newUser.id, token });
-        } else {
-            res.json({ error: 'E-mail já existe.' });
+            return;
         }
+
+        res.status(409);
+        res.json({ error: 'E-mail já existe.' });
+        return;
     }
 
+    res.status(400);
     res.json({ error: 'E-mail e/ou senha não enviados.' });
 }
 
@@ -44,11 +53,10 @@ export const login = async (req: Request, res: Response) => {
         let email: string = req.body.email;
         let password: string = req.body.password;
 
-        let user = await User.findOne({ 
-            where: { email, password }
-        });
+        let user = await User.findOne({ where: { email } });
 
-        if(user) {
+        // Compara a senha enviada com o hash salvo no banco
+        if(user && await bcrypt.compare(password, user.password)) {
             const token = generateToken({ id: user.id });
             res.json({ status: true, token })
             return;
