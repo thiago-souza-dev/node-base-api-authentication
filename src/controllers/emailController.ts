@@ -1,9 +1,8 @@
 import { Request, Response } from 'express';
 import nodemailer from 'nodemailer';
-//import JWT from 'jsonwebtoken';
-//import dotenv from 'dotenv';
+import dotenv from 'dotenv';
 
-//dotenv.config();
+dotenv.config();
 
 
 
@@ -11,17 +10,17 @@ export const contato = async (req: Request, res: Response) => {
 
     //Passo 1: Configurar o transporter
     let transport = nodemailer.createTransport({
-        host: "smtp.mailtrap.io",
-        port: 2525,
+        host: process.env.SMTP_HOST as string,
+        port: parseInt(process.env.SMTP_PORT as string),
         auth: {
-            user: "0bdb3bb2cc9b85",
-            pass: "8941c90968a795"
+            user: process.env.SMTP_USER as string,
+            pass: process.env.SMTP_PASS as string
         }
     });
 
     //Passo 2: Configurar a mensagem
     let message = {
-        from: 'Thiago Miranda <thiagomiranda@gmail.com>',
+        from: 'Example <no-reply@example.com>',
         //from: 'nao-responda@gmail.com,
         //replyTo: req.body.from,
         to: 'teste@gmail.com, fulano@hotmail.com',
